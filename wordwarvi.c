@@ -885,13 +885,6 @@ struct my_point_t spark_points[] = {
 	{ 1, 1 },
 	{ 1, -1 },
 	{ -1, -1 },
-#if 0
-	{ 0, 0 },
-	{ 0, 10 },
-	{ 10, 10 },
-	{ 10, 0 },
-	{ 0, 0 },
-#endif
 };
 
 struct my_point_t cron_points[] = {
@@ -1166,14 +1159,6 @@ struct my_point_t player_ship_points[] = {
 	{ COLOR_CHANGE, RED },
 	{ 20, 2 },
 	{ -17, 2 }, /* red stripe */
-#if 0
-	{ LINE_BREAK, LINE_BREAK }, /* Just for testing */
-	{ -30, -20 },
-	{ 30, -20 },
-	{ 30, 20 },
-	{ -30, 20 },
-	{ -30, -20 },
-#endif
 };
 
 struct my_point_t sleigh_points[] = {
@@ -1373,14 +1358,6 @@ struct my_point_t socket_points[] = {
 	{ -30, 25 },
 	{ -30, -25 },
 	/* { -3, -6 },*/ /* top of hatch */ 
-#if 0
-	{ LINE_BREAK, LINE_BREAK }, /* Just for testing */
-	{ -30, -20 },
-	{ 30, -20 },
-	{ 30, 20 },
-	{ -30, 20 },
-	{ -30, -20 },
-#endif
 };
 
 struct my_point_t left_player_ship_points[] = {
@@ -1409,14 +1386,6 @@ struct my_point_t left_player_ship_points[] = {
 	{ 20, 2 },
 	{ -17, 2 }, /* red stripe */
 	
-#if 0
-	{ LINE_BREAK, LINE_BREAK }, /* Just for testing */
-	{ -30, -20 },
-	{ 30, -20 },
-	{ 30, 20 },
-	{ -30, 20 },
-	{ -30, -20 },
-#endif
 };
 
 struct my_point_t bomb_points[] = {
@@ -1937,7 +1906,7 @@ void crazy_line(GdkDrawable *drawable,
 	int angle;
 
 	int x3,y3, x4,y4;
-#if 1
+
 	angle = timer % 360;
 
 	x3 = ((x1 - (SCREEN_WIDTH/2)) * sine[angle]) + SCREEN_WIDTH/2;
@@ -1945,16 +1914,6 @@ void crazy_line(GdkDrawable *drawable,
 	y3 = ((y1 - (SCREEN_HEIGHT/2)) * cosine[angle]) + SCREEN_HEIGHT/2;
 	y4 = ((y2 - (SCREEN_HEIGHT/2)) * cosine[angle]) + SCREEN_HEIGHT/2;
 	gdk_draw_line(drawable, gc, x3, y3, x4, y4);	
-#else
-	double size;
-	size = (timer % 300) + 100;
-	size = size / 100.0;
-	x3 = ((x1 - (SCREEN_WIDTH/2)) / size) + SCREEN_WIDTH/2;
-	x4 = ((x2 - (SCREEN_WIDTH/2)) / size) + SCREEN_WIDTH/2;
-	y3 = ((y1 - (SCREEN_HEIGHT/2)) / size) + SCREEN_HEIGHT/2;
-	y4 = ((y2 - (SCREEN_HEIGHT/2)) / size) + SCREEN_HEIGHT/2;
-	gdk_draw_line(drawable, gc, x3, y3, x4, y4);	
-#endif
 	/* gdk_draw_line(drawable, gc, x1, y1, x2, y2);	 */
 
 }
@@ -3266,20 +3225,6 @@ void cron_draw(struct game_obj_t *o, GtkWidget *w)
 
 	draw_generic(o, w);
 
-#if 0
-	/* this is debug code */
-	dist2 = (o->tsd.cron.tx - o->x)* (o->tsd.cron.tx - o->x) + (o->tsd.cron.ty - o->y)* (o->tsd.cron.ty - o->y);
-	if (dist2 < 20000) {
-		gdk_gc_set_foreground(gc, &huex[randomn(NCOLORS+NSPARKCOLORS)]);
-		x1 = o->x - game_state.x;
-		y1 = o->y + 7 - game_state.y + (SCREEN_HEIGHT/2);  
-		x2 = o->tsd.cron.tx - game_state.x;
-		y2 = o->tsd.cron.ty + 7 - game_state.y + (SCREEN_HEIGHT/2);  
-		if (x1 > 0 && x2 > 0)
-			wwvi_draw_line(w->window, gc, x1, y1, x2, y2); 
-	}
-#endif
-
 	/* draw the cron job's eye... */
 	x1 = o->x - game_state.x + o->tsd.cron.eyepos;
 	y1 = o->y - game_state.y + (SCREEN_HEIGHT/2) - 5;  
@@ -3520,21 +3465,6 @@ void tentacle_move(struct game_obj_t *o)
 			t->angular_v = -1;
 		else
 			t->angular_v = 0;
-	#if 0	
-		if (abs(da) > 10) {
-			if (t->angle < t->dest_angle)
-				t->angular_v = 2;
-			else if (t->angle > t->dest_angle)
-				t->angular_v = -2;
-		} else {
-			if (t->angle < t->dest_angle)
-				t->angular_v = 1;
-			else if (t->angle > t->dest_angle)
-				t->angular_v = -1;
-			else
-				t->angular_v = 0;
-		}
-	#endif
 
 
 		/* don't hyper-rotate segment... */
@@ -3688,7 +3618,6 @@ void octopus_move(struct game_obj_t *o)
 	/* see if we're close to the player, and if so, and we're not awake, then wake up. */	
 	xdist = abs(o->x - player_target->x);
 	if (xdist < GDB_LAUNCH_DIST) {
-#if 1
 		if (randomn(1000) < SAM_LAUNCH_CHANCE && timer >= o->missile_timer) {
 			/* wwviaudio_add_sound(SAM_LAUNCH_SOUND);*/
 			/*add_harpoon(o->x+10, o->y, 0, 0, 300, MAGENTA, player, o);*/
@@ -3699,7 +3628,6 @@ void octopus_move(struct game_obj_t *o)
 				o->tsd.octopus.ty = player_target->y + randomn(200)-100;
 			}
 		}
-#endif
 	}
 
 	/* move the tentacles along with us. */
@@ -3891,13 +3819,6 @@ void cron_move(struct game_obj_t *o)
 		}
 	}
 	
-#if 0
-	if (abs(player->x - tx) > CRON_DX_THRESHOLD ||
-		abs(player->y - ty) > CRON_DY_THRESHOLD || randomn(100) < 3) {
-		o->tsd.gdb.tx = player->x + randomn(300)-150;
-		o->tsd.gdb.ty = player->y + randomn(300)-150;
-	}
-#endif
 
 	/* if (o->y > gy - 100 && dvy > -3)
 		dvy = -10;	 */
@@ -3940,30 +3861,7 @@ void cron_move(struct game_obj_t *o)
 	o->tsd.cron.beam_pos += o->tsd.cron.beam_speed;
 		
 	/* explode(o->x - dvx + randomn(4)-2, o->y - dvy + randomn(4)-2, -dvx, -dvy, 4, 8, 9); */
-#if 0	
-	xdist = abs(o->x - player->x);
-	if (xdist < GDB_LAUNCH_DIST) {
-		ydist = o->y - player->y;
-		if (randomn(1000) < SAM_LAUNCH_CHANCE && timer >= o->missile_timer) {
-			wwviaudio_add_sound(SAM_LAUNCH_SOUND);
-			add_harpoon(o->x+10, o->y, 0, 0, 300, MAGENTA, player, o);
-			o->missile_timer = timer + MISSILE_FIRE_PERIOD;
-			if (!o->tsd.gdb.awake) {
-				o->tsd.gdb.awake = 1;
-				o->tsd.gdb.tx = player->x + randomn(200)-100;
-				o->tsd.gdb.ty = player->y + randomn(200)-100;
-			}
-		}
-	}
-#endif
 
-#if 0
-	if (o->y >= gy + 3) {
-		o->alive = 0;
-		explode(o->x, o->y, o->vx, 1, 70, 150, 20);
-		o->destroy(o);
-	}
-#endif
 }
 
 void pilot_move(struct game_obj_t *o)
@@ -4002,16 +3900,6 @@ void pilot_move(struct game_obj_t *o)
 		dvy = -3;
 	else if (o->y > ty)
 		dvy = 0;
-
-#if 0
-		/* If we aren't close to the destination, every once in awhile, */
-		/* change the distination a bit.  This makes it a little less predictable */
-		if (abs(player->x - tx) > GDB_DX_THRESHOLD ||
-			abs(player->y - ty) > GDB_DY_THRESHOLD || randomn(100) < 3) {
-			o->tsd.gdb.tx = player->x + randomn(300)-150;
-			o->tsd.gdb.ty = player->y + randomn(300)-150;
-		}
-#endif
 
 	{
 		int angle = (((timer >> (o->number & 0x01)) * (3 + (o->number & 0x01)) + o->number) % 360);
@@ -4080,24 +3968,6 @@ void pilot_move(struct game_obj_t *o)
 		wwviaudio_add_sound(FLAK_FIRE_SOUND);
 	}
 
-#if 0
-	/* launch a missile? */	
-	xdist = abs(o->x - player->x);
-	if (xdist < GDB_LAUNCH_DIST) {
-		ydist = o->y - player->y;
-		if (randomn(1000) < SAM_LAUNCH_CHANCE && timer >= o->missile_timer) {
-			wwviaudio_add_sound(SAM_LAUNCH_SOUND);
-			add_harpoon(o->x+10, o->y, 0, 0, 300, RED, player, o);
-			o->missile_timer = timer + MISSILE_FIRE_PERIOD;
-			if (!o->tsd.gdb.awake) {
-				/* if we weren't awake when we fired the missile, we are now. */
-				o->tsd.gdb.awake = 1;
-				o->tsd.gdb.tx = player->x + randomn(200)-100;
-				o->tsd.gdb.ty = player->y + randomn(200)-100;
-			}
-		}
-	}
-#endif
 	/* If GDB's smash into the ground... they die. */
 	/* Somewhat counteracts their bad-assitude.... */
 	if (o->y >= gy + 3) {
@@ -4146,15 +4016,6 @@ void gdb_move(struct game_obj_t *o)
 			dvy = -GDB_MAX_VY;
 		else if (o->y > ty)
 			dvy = 0;
-#if 0
-		/* If we aren't close to the destination, every once in awhile, */
-		/* change the distination a bit.  This makes it a little less predictable */
-		if (abs(player->x - tx) > GDB_DX_THRESHOLD ||
-			abs(player->y - ty) > GDB_DY_THRESHOLD || randomn(100) < 3) {
-			o->tsd.gdb.tx = player->x + randomn(300)-150;
-			o->tsd.gdb.ty = player->y + randomn(300)-150;
-		}
-#endif
 
 		{
 			int angle = ((timer * 3 + o->number*47) % 360);
@@ -5434,19 +5295,6 @@ static void add_metal_sound(void)
 	i = randomn(16);
 	wwviaudio_add_sound_low_priority(METALBANG1 + i);
 }
-
-#if 0
-static void corrosive_atmosphere_sound(void)
-{
-	static int nexttime = 0;
-
-	/* Only allow this to enter the sound queue once per every 3 seconds */
-	if (timer > nexttime) {
-		nexttime = timer + frame_rate_hz*10;
-		wwviaudio_add_sound(CORROSIVE_SOUND);
-	}
-}
-#endif
 
 static void ground_smack_sound(void)
 {
@@ -6985,16 +6833,6 @@ void worm_draw(struct game_obj_t *o, GtkWidget *w)
 		}
 	}
 
-#if 0
-	if (o->tsd.worm.parent == NULL) {
-		x2 = o->tsd.worm.tx - game_state.x;
-		y2 = o->tsd.worm.ty - game_state.y + (SCREEN_HEIGHT/2);
-		wwvi_draw_line(w->window, gc, x, y, x2, y2);
-		x2 = o->tsd.worm.ltx - game_state.x;
-		y2 = o->tsd.worm.lty - game_state.y + (SCREEN_HEIGHT/2);
-		wwvi_draw_line(w->window, gc, x, y, x2, y2);
-	} else {
-#endif
 	if (o->tsd.worm.parent != NULL) {
 		int delta1 = 7;
 		int delta2 = 7;
@@ -7524,13 +7362,6 @@ void init_vects(void)
 	setup_vect(sleigh_vect, sleigh_points);
 	setup_vect(left_sleigh_vect, left_sleigh_points);
 	mirror_points(&sleigh_vect, &left_sleigh_vect);
-#if 0
-	for (i=0;i<left_player_vect.npoints;i++) {
-		if (left_player_ship_points[i].x != COLOR_CHANGE &&
-			left_player_ship_points[i].x != LINE_BREAK)
-			left_player_ship_points[i].x *= -1;
-	}
-#endif
 
 	setup_vect(rocket_vect, rocket_points);
 	setup_vect(big_rocket_vect, big_rocket_points);
@@ -9212,21 +9043,6 @@ static void embellish_building(struct my_point_t *building, int *npoints)
 	return;
 }
 
-#if 0
-int find_free_obj(void)
-{
-	int i;
-	for (i=0;i<MAXOBJS;i++)
-		if (!game_state.go[i].alive)
-			return i;
-	return -1;
-}
-
-static inline void clearbit(unsigned int *value, unsigned char bit)
-{
-	*value &= ~(1 << bit);
-}
-#endif
 
 
 int find_free_obj(void)
@@ -10474,7 +10290,7 @@ static void draw_radar(GtkWidget *w)
 			SCREEN_HEIGHT - RADAR_HEIGHT - RADAR_YMARGIN - 10, 
 			((SCREEN_WIDTH - RADAR_LEFT_MARGIN - RADAR_RIGHT_MARGIN) * game_state.health / game_state.max_player_health), 
 			RADAR_YMARGIN - 5);
-#if 1
+
 	if (game_state.radar_state == RADAR_RUNNING) {
 		/* calculate viewport edges projected onto radar screen. */
 
@@ -10529,14 +10345,7 @@ static void draw_radar(GtkWidget *w)
 		wwvi_draw_line(w->window, gc, viewport_right, viewport_bottom, viewport_right, viewport_bottom - 5);
 		wwvi_draw_line(w->window, gc, viewport_right, viewport_bottom, viewport_right-5, viewport_bottom);
 
-	#if 0
-		wwvi_draw_line(w->window, gc, viewport_left, viewport_top, viewport_left, viewport_bottom);
-		wwvi_draw_line(w->window, gc, viewport_right, viewport_top, viewport_right, viewport_bottom);
-		wwvi_draw_line(w->window, gc, viewport_left, viewport_top, viewport_right, viewport_top);
-		wwvi_draw_line(w->window, gc, viewport_left, viewport_bottom, viewport_right, viewport_bottom);
-	#endif
 	}
-#endif
 
 	if (game_state.corrosive_atmosphere && game_state.radar_state == RADAR_RUNNING && credits > 0) {
 		gdk_gc_set_foreground(gc, &huex[GREEN]);
@@ -10713,28 +10522,6 @@ static int main_da_expose(GtkWidget *w, GdkEvent *event, gpointer p)
 
 	gdk_gc_set_foreground(gc, &huex[planet_color[level.ground_color]]);
 	for (i=last_lowx;i<last_highx;i++) {
-#if 0
-		if (terrain.x[i] < sx1 && terrain.x[i+1] < sx1) /* offscreen to the left */
-			continue;
-		if (terrain.x[i] > sx2 && terrain.x[i+1] > sx2) /* offscreen to the right */
-			continue;
-#endif
-#if 0
-		if (zz < 5) {
-				if (game_state.y < terrain.y[i+1] - 150) {
-					game_state.vy = 3; 
-					game_state.go[0].vy = 3;
-				} else if (game_state.y > terrain.y[i+1] - 50) {
-					game_state.vy = -3;
-					game_state.go[0].vy = -3;
-				} else {
-					game_state.vy = 0;
-					game_state.go[0].vy = 0;
-				}
-			zz++;
-			printf(".\n");
-		}
-#endif
 		wwvi_draw_line(w->window, gc, terrain.x[i] - game_state.x, terrain.y[i]+(SCREEN_HEIGHT/2) - game_state.y,  
 					 terrain.x[i+1] - game_state.x, terrain.y[i+1]+(SCREEN_HEIGHT/2) - game_state.y);
 	}
@@ -11248,12 +11035,6 @@ gint advance_game(__attribute__((unused)) gpointer data)
 	gtk_widget_queue_draw(main_da);
 	nframes++;
 	gdk_threads_leave();
-#if 0
-	if (WORLDWIDTH - game_state.x < 100)
-		return FALSE;
-	else
-		return TRUE;
-#endif
 	return TRUE;
 }
 
@@ -11272,14 +11053,6 @@ void setup_text(void)
 	gameprint("(c) 2007 Stephen Cameron\n");
 	timer_event = BLINK_EVENT;
 	next_timer = timer + 30;
-#if 0
-	gotoxy(1,6);
-	gameprint("abcdefghijklmn");
-	gotoxy(1,7);
-	gameprint("opqrstuvwxyz");
-	gotoxy(1,8);
-	gameprint("0123456789,.+-");
-#endif
 }
 
 void initialize_game_state_new_level(void)
@@ -11623,12 +11396,6 @@ void deal_with_joystick(void)
 	int do_gbomb = 0;
 	int do_thrust = 0;
 	int do_reverse = 0;
-#if 0
-	int do_right = 0;
-	int do_left = 0;
-	int do_up = 0;
-	int do_down = 0;
-#endif
 	int do_suicide = 0;
 
 	int *xaxis = &jse.stick_x;
@@ -11768,12 +11535,6 @@ void deal_with_joystick(void)
 		last_user_input_time = timer; 
 	} else {
 		;
-#if 0
-		if (player->vx > 0 && (timer % 5) == 0)
-			player->vx--;
-		else if (player->vx < 0 && (timer % 5) == 0)
-			player->vx++;
-#endif
 	}
 
 	/* yaxis vertical movement */
@@ -11827,20 +11588,6 @@ void deal_with_joystick(void)
 			case keysuicide:
 				do_suicide = 1;
 				break;
-#if 0
-			case keydown:
-				do_down = 1;
-				break;
-			case keyup:
-				do_up = 1;
-				break;
-			case keyleft:
-				do_left = 1;
-				break;
-			case keyright:
-				do_right = 1;
-				break;
-#endif
 			case keylaser:
 				do_laser = 1;
 				break;
@@ -11917,24 +11664,6 @@ void deal_with_joystick(void)
 		}
 	}
 
-#if 0
-	/* these aren't implemented yet because i'm lazy */
-	/* they should do the same as what happens when */
-	/* game_state.key_xxx_pressed == 1, though we can't */
-	/* just use that directly because nothing will set it */
-	/* back to zero -- it will conflict with actual keyboard. */
-	if (do_left) {
-	}
-	
-	if (do_right) {
-	}
-
-	if (do_up) {
-	}
-
-	if (do_down) {
-	}
-#endif
 
 	if (do_thrust)
 		if (abs(player->vx + game_state.direction) < MAX_VX)
@@ -12043,13 +11772,6 @@ void deal_with_keyboard(void)
 
 	if (credits <= 0)
 		return;
-#if 0
-	printf("u%d d%d l%d r%d\n",
-		game_state.key_up_pressed,
-		game_state.key_down_pressed,
-		game_state.key_left_pressed,
-		game_state.key_right_pressed);
-#endif
 	if (game_state.key_left_pressed) {
 		if (game_state.direction != -1) {
 			player->vx = player->vx / 2;
@@ -12492,26 +12214,6 @@ static void draw_help_screen(GtkWidget *w)
 	if (helpscreen_pixel_row < (max_y - (SCREEN_HEIGHT-100)))
 		abs_xy_draw_string(w, "-- More Below -- (press 'down' arrow)", TINY_FONT, 80, SCREEN_HEIGHT-65);
 
-#if 0
-	if (current_help_selection == 1) {
-		x = 130;
-		gdk_gc_set_foreground(gc, &huex[WHITE]);
-	} else {
-		x = 480;
-		gdk_gc_set_foreground(gc, &huex[RED]);
-	}
-	abs_xy_draw_string(w, "Yes help", SMALL_FONT, 150, 450);
-	if (current_quit_selection == 0)
-		gdk_gc_set_foreground(gc, &huex[WHITE]);
-	else
-		gdk_gc_set_foreground(gc, &huex[RED]);
-	abs_xy_draw_string(w, "no help", SMALL_FONT, 500, 450);
-
-	if ((quittimer & 0x04)) {
-		gdk_gc_set_foreground(gc, &huex[WHITE]);
-		wwvi_draw_rectangle(w->window, gc, FALSE, x, 420, 200, 50);
-	}
-#endif
 }
 
 void init_keymap(void)
@@ -12659,13 +12361,6 @@ static gint key_press_cb(__attribute__((unused)) GtkWidget* widget,
 {
 	enum keyaction ka;
 	/* char *x = (char *) data; */
-#if 0
-	if (event->length > 0)
-		printf("The key event's string is `%s'\n", event->string);
-
-	printf("The name of this keysym is `%s'\n", 
-		gdk_keyval_name(event->keyval));
-#endif
 
 	if ((event->keyval & 0xff00) == 0)
 		ka = keymap[event->keyval];
@@ -12740,55 +12435,16 @@ static gint key_press_cb(__attribute__((unused)) GtkWidget* widget,
 		break;
 	case keydown:
 		game_state.key_down_pressed = 1;
-#if 0
-		if (player->vy < MAX_VY && game_state.health > 0 && credits > 0)
-			player->vy += 4 * game_state.cmd_multiplier;
-		game_state.cmd_multiplier = 1;
-#endif
 		return TRUE;
 	case keyup:
 		game_state.key_up_pressed = 1;
-#if 0
-		if (player->vy > -MAX_VY && game_state.health > 0 && credits > 0)
-			player->vy -= 4 * game_state.cmd_multiplier;
-#endif
 		return TRUE;
 	case keyright: {
 		game_state.key_right_pressed = 1;
-#if 0
-		int i;
-
-		for (i=0;i<game_state.cmd_multiplier;i++) {
-			if (game_state.health <= 0 || credits <= 0)
-				return TRUE;
-			if (game_state.direction != 1) {
-				game_state.direction = 1;
-				player->vx = player->vx / 2;
-				player->v = &player_vect;
-			} else if (abs(player->vx + game_state.direction) < MAX_VX)
-					player->vx += game_state.direction;
-		}
-		game_state.cmd_multiplier = 1;
-#endif
 		return TRUE;
 	}
 	case keyleft: {
 		game_state.key_left_pressed = 1;
-#if 0
-		int i;
-
-		for (i=0;i<game_state.cmd_multiplier;i++) {
-			if (game_state.health <= 0 || credits <= 0)
-				return TRUE;
-			if (game_state.direction != -1) {
-				player->vx = player->vx / 2;
-				game_state.direction = -1;
-				player->v = &left_player_vect;
-			} else if (abs(player->vx + game_state.direction) < MAX_VX)
-					player->vx += game_state.direction;
-		}
-		game_state.cmd_multiplier = 1;
-#endif
 		return TRUE;
 	}
 	case keylaser:
@@ -12822,44 +12478,10 @@ static gint key_press_cb(__attribute__((unused)) GtkWidget* widget,
 	case keypausehelp:
 		do_game_pause_help();
 		return TRUE;
-#if 0
-	/* just for debugging. */
-	case GDK_n:
-		if (game_state.health <= 0 || credits <= 0)
-			return TRUE;
-		player->x = human[lasthuman]->x;
-		player->y = human[lasthuman]->y - 50;
-		game_state.x = player->x;
-		game_state.y = player->y - 50;
-		lasthuman++;
-		if (lasthuman >= level.nhumanoids)
-			lasthuman = 0;
-		break;
-	case GDK_i:
-		gettimeofday(&game_state.finish_time, NULL);
-		timer_event = START_INTERMISSION_EVENT;
-		next_timer = timer + 1;
-		return TRUE;
-	case GDK_R:
-		start_level();
-		break;
-	case GDK_A:
-		advance_level();
-		break;
-/* The above just for testing */
-#endif
 	default:
 		break;
 	}
 
-#if 0
-	printf("Keypress: GDK_%s\n", gdk_keyval_name(event->keyval));
-	if (gdk_keyval_is_lower(event->keyval)) {
-		printf("A non-uppercase key was pressed.\n");
-	} else if (gdk_keyval_is_upper(event->keyval)) {
-		printf("An uppercase letter was pressed.\n");
-	}
-#endif
 	return FALSE;
 }
 
@@ -14066,16 +13688,7 @@ int main(int argc, char *argv[])
      * or if we return FALSE in the "delete_event" callback. */
     g_signal_connect (G_OBJECT (window), "destroy",
 		      G_CALLBACK (destroy), NULL);
-   
-#if 0 
-	/* Sets the border width of the window. */
-	if (!fullscreen)
-		/* this throws off gtk_window_get_size to see what size*/
-		/* we ACTUALLY got, so, don't do it.*/
-		gtk_container_set_border_width (GTK_CONTAINER (window), 10);
-	else
-		gtk_container_set_border_width (GTK_CONTAINER (window), 0);
-#endif
+
 	gtk_container_set_border_width (GTK_CONTAINER (window), 0);
    
 	vbox = gtk_vbox_new(FALSE, 0); 
