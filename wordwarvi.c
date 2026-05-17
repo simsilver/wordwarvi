@@ -56,24 +56,9 @@
 #include "wwvi_font.h"
 #include "version.h"
 #include "stamp.h"
-#ifdef OPENLASE
-#include "libol.h"
-#endif
 
 #ifndef DATADIR
 #define DATADIR ""
-#endif
-
-#ifdef OPENLASE
-/* openlase related defines */
-#define LASERTOP 0.03
-#define LASERBOTTOM 0.97
-#define LASERLEFT 0.03
-#define LASERRIGHT 0.97
-#define LASERWIDTH (LASERRIGHT - LASERLEFT)
-#define LASERHEIGHT (LASERBOTTOM - LASERTOP)
-#define LASERFRAMERATE (1000)
-#define LASERMAXLINES 300
 #endif
 
 #ifndef M_PI
@@ -160,11 +145,9 @@
 #define MAX_RADAR_NOISE 2000 /* maximum number of noise pixels placed by radar jammers, increasing */
 			     /* this may adversely affect performance, as this number of x's are */
 			     /* drawn EVERY FRAME when in close proximity to jammer. */
-#ifdef OPENLASE
-#define FRAME_RATE_HZ 20	/* target frame rate at which gtk callback fires by default */
-#else
+
 #define FRAME_RATE_HZ 30	/* target frame rate at which gtk callback fires by default */
-#endif
+
 int frame_rate_hz = FRAME_RATE_HZ; /* Actual frame rate, user adjustable. */
 #define TERRAIN_LENGTH 1000	/* length, in number of line segments, of terrain */
 #define SCREEN_WIDTH 800        /* window width, in pixels */
@@ -1495,11 +1478,7 @@ struct my_point_t rocket_points[] = {
 	{ 2, 3}, 
 };
 
-#ifdef OPENLASE
-#define BRIDGE_SIZE 20 
-#else
 #define BRIDGE_SIZE 8 
-#endif
 
 #define BRIDGEOFF (BRIDGE_SIZE / 2)
 
@@ -1508,13 +1487,11 @@ struct my_point_t bridge_points[] = {  /* square with an x through it, 8x8 */
 	{ -BRIDGEOFF, -BRIDGEOFF },
 	{ BRIDGEOFF, -BRIDGEOFF },
 	{ BRIDGEOFF, BRIDGEOFF },
-#ifndef OPENLASE
 	{ -BRIDGEOFF, BRIDGEOFF },
 	{ BRIDGEOFF, -BRIDGEOFF },
 	{ LINE_BREAK, LINE_BREAK },
 	{ -BRIDGEOFF, -BRIDGEOFF },
 	{ BRIDGEOFF, BRIDGEOFF },
-#endif
 };
 
 struct my_point_t jet_points[] = {
@@ -1865,138 +1842,19 @@ float yscale_screen;
 int real_screen_width;
 int real_screen_height;
 
-#ifdef OPENLASE
-static int last_x = -1;
-static int last_y = -1;
-static int openlase_line_count = 0;
-#ifndef OPENLASEGRAYSCALE
-static int openlase_color = 0;
-
-void gdk_gc_set_foreground_hook(GdkGC *gc, const GdkColor *color)
-{
-	gdk_gc_set_foreground(gc, color);
-	openlase_color = ((color->blue) >> 8) +
-			 (((color->green) >> 8) << 8) +
-			 (((color->red) >> 8)<< 16);
-}
-#define gdk_gc_set_foreground(x, y) gdk_gc_set_foreground_hook(x, y)
-#else
-static int openlase_color = C_WHITE;
-#endif /* not OPENLASEGRAYSCALE */
-
-#define DEBRIS_AMOUNT 3
-#else
 #define DEBRIS_AMOUNT 16
-#endif
-
-#ifdef OPENLASE
-static void openlase_rectangle(int x, int y, int width, int height)
-{
-	float a1, b1, a2, b2;
-
-	if ( openlase_line_count > LASERMAXLINES ) 
-		return;
-
-	a1 = ((float) x / (float) real_screen_width) * LASERWIDTH;
-	b1 = ((float) y / (float) real_screen_height) * LASERHEIGHT;
-	a2 = a1 + ((float) width / (float) real_screen_width) * LASERWIDTH;
-	b2 = b1 + ((float) height / (float) real_screen_height) * LASERHEIGHT;
-
-	if ( last_x == -1 ) {
-		olBegin(OL_LINESTRIP);
-		olVertex(a1, b1, openlase_color);
-	} else {
-		/* if last line doesn't connect start new linestrip */
-		if ( last_x != x || last_y != y ) {
-			olEnd();
-			olBegin(OL_LINESTRIP);
-			olVertex(a1, b1, openlase_color);
-		}
-	}
-	olVertex(a1, b2, openlase_color);
-	olVertex(a2, b2, openlase_color);
-	olVertex(a2, b1, openlase_color);
-	olVertex(a1, b1, openlase_color);
-	last_x = x + width;
-        last_y = y + height;
-	openlase_line_count += 4;
-}
-
-static void openlase_drawline(int x1, int y1, int x2, int y2)
-{
-	float a1, b1, a2, b2;
-
-	if ( openlase_line_count > LASERMAXLINES ) 
-		return;
-
-	a1 = ((float) x1 / (float) real_screen_width) * LASERWIDTH;
-	a2 = ((float) x2 / (float) real_screen_width) * LASERWIDTH;
-	b1 = ((float) y1 / (float) real_screen_height) * LASERHEIGHT;
-	b2 = ((float) y2 / (float) real_screen_height) * LASERHEIGHT;
-
-	if ( last_x == -1 ) {
-		olBegin(OL_LINESTRIP);
-		olVertex(a1, b1, openlase_color);
-	} else {
-		/* if last line doesn't connect start new linestrip */
-		if ( last_x != x1 || last_y != y1 ) {
-			olEnd();
-			olBegin(OL_LINESTRIP);
-			olVertex(a1, b1, openlase_color);
-		}
-	}
-	olVertex(a2, b2, openlase_color);
-	last_x = x2;
-        last_y = y2;
-	++openlase_line_count;
-}
-#else
-#define openlase_drawline(a, b, c, d)
-#define openlase_rectangle(a, b, c, d)
-#endif
-
-static inline void openlase_startframe(void)
-{
-#ifdef OPENLASE
-	olLoadIdentity();
-	olTranslate(-1,1);
-	olScale(2,-2);
-
-	last_x = -1;
-	last_y = -1;
-	openlase_line_count = 0;
-#endif
-}
-
-static inline void openlase_renderframe(void)
-{
-#ifdef OPENLASE
-	olEnd();
-	(void) olRenderFrame(LASERFRAMERATE);
-#endif
-}
-
-static void openlase_shutdown(void)
-{
-#ifdef OPENLASE
-    olShutdown();
-#endif
-}
 
 void gdk_draw_line_count(GdkDrawable *drawable,
 	GdkGC *gc, gint x1, gint y1, gint x2, gint y2)
 {
 	total_line_count++;	
 	gdk_draw_line(drawable, gc, x1, y1, x2, y2);
-	openlase_drawline(x1, y1, x2, y2);
 }
 
 void scaled_line(GdkDrawable *drawable,
 	GdkGC *gc, gint x1, gint y1, gint x2, gint y2)
 {
 	gdk_draw_line(drawable, gc, x1*xscale_screen, y1*yscale_screen,
-		x2*xscale_screen, y2*yscale_screen);
-	openlase_drawline(x1*xscale_screen, y1*yscale_screen,
 		x2*xscale_screen, y2*yscale_screen);
 }
 
@@ -2020,14 +1878,11 @@ void thick_scaled_line(GdkDrawable *drawable,
 	gdk_draw_line(drawable, gc, sx1,sy1,sx2,sy2);
 	gdk_draw_line(drawable, gc, sx1-dx,sy1-dy,sx2-dx,sy2-dy);
 	gdk_draw_line(drawable, gc, sx1+dx,sy1+dy,sx2+dx,sy2+dy);
-	openlase_drawline(sx1, sy1, sx2, sy2);
 }
 
 void scaled_rectangle(GdkDrawable *drawable,
 	GdkGC *gc, gboolean filled, gint x, gint y, gint width, gint height)
 {
-	openlase_rectangle(x * xscale_screen, y * yscale_screen,
-				width * xscale_screen, height * yscale_screen); 
 	gdk_draw_rectangle(drawable, gc, filled, x*xscale_screen, y*yscale_screen,
 		width*xscale_screen, height*yscale_screen);
 }
@@ -2054,7 +1909,6 @@ void scaled_bright_line(GdkDrawable *drawable,
 	gdk_gc_set_foreground(gc, &huex[color]);
 	gdk_draw_line(drawable, gc, sx1-dx,sy1-dy,sx2-dx,sy2-dy);
 	gdk_draw_line(drawable, gc, sx1+dx,sy1+dy,sx2+dx,sy2+dy);
-	openlase_drawline(x1, y1, x2, y2);
 }
 
 void unscaled_bright_line(GdkDrawable *drawable,
@@ -2075,7 +1929,6 @@ void unscaled_bright_line(GdkDrawable *drawable,
 	gdk_gc_set_foreground(gc, &huex[color]);
 	gdk_draw_line(drawable, gc, x1-dx,y1-dy,x2-dx,y2-dy);
 	gdk_draw_line(drawable, gc, x1+dx,y1+dy,x2+dx,y2+dy);
-	openlase_drawline(x1, y1, x2, y2);
 }
 
 void crazy_line(GdkDrawable *drawable,
@@ -2537,11 +2390,9 @@ GtkWidget *window = NULL; /* main window */
 
 #define STAR_SHIFT 3
 #define NSTARS 600 
-#ifdef OPENLASE
-int number_of_stars = 20;
-#else
+
 int number_of_stars = 150;
-#endif
+
 int starshift = STAR_SHIFT; 
 struct star_t {
 	short x; 
@@ -3576,7 +3427,7 @@ void tentacle_draw(struct game_obj_t *o, GtkWidget *w)
 		default: /* constant color */
 			break;
 		}
-#ifndef OPENLASE
+
 		if (thickness > 0) {
 			wwvi_draw_line(w->window, gc, x1-thickness, y1, x2-thickness, y2); 
 			wwvi_draw_line(w->window, gc, x1+thickness, y1, x2+thickness, y2); 
@@ -3585,7 +3436,7 @@ void tentacle_draw(struct game_obj_t *o, GtkWidget *w)
 			if (i & 0x01) 
 				thickness--;
 		} else 
-#endif
+
 			wwvi_draw_line(w->window, gc, x1, y1, x2, y2); 
 		x1 = x2;
 		y1 = y2;
@@ -5444,11 +5295,9 @@ void player_draw(struct game_obj_t *o, GtkWidget *w)
 
 	int i, countdir;
 	double scale, scalefactor;
-#ifndef OPENLASE
+
 	if (player->tsd.epd.count == 0) /* normal case, just draw the player normally. */
-#else
-	if (1)
-#endif
+
 		draw_generic(o, w);
 	else {
 		/* this is the insanity that makes the player "zoom" into the game */
@@ -5974,11 +5823,9 @@ void bridge_move(struct game_obj_t *o) /* move bridge pieces when hit by bomb */
 			kill_object(o);	
 		}
 		/* flying debris will throw sparks for 4 seconds or until it hits the ground. */
-#ifdef OPENLASE
-		if (o->alive > frame_rate_hz*4 || o->y < deepest-2 && randomn(100) < 10)
-#else
+
 		if (o->alive > frame_rate_hz*4 || o->y < deepest-2) 
-#endif
+
 			explode(o->x, o->y, 0, 0, 16, 3, 10);
 	}		
 
@@ -7073,7 +6920,7 @@ void airship_draw(struct game_obj_t *o, GtkWidget *w)
 		draw_generic(o, w);
 	else
 		draw_scaled_generic(o, w, 1.0, 1.0 + 0.01 * o->tsd.airship.pressure);
-#ifndef OPENLASE
+
 	/* the -90 and -130 were arrived at empirically, as were the dimensions */
 	/* of the text field.  The commented out code below with 0123456... is */
 	/* part of the testing done to figure that out. */
@@ -7102,7 +6949,7 @@ void airship_draw(struct game_obj_t *o, GtkWidget *w)
 		if (blimp_message[o->tsd.airship.bannerline] == NULL)
 			o->tsd.airship.bannerline = 0;
 	}
-#endif
+
 }
 
 void worm_draw(struct game_obj_t *o, GtkWidget *w)
@@ -8003,10 +7850,10 @@ void truss_draw(struct game_obj_t *o, GtkWidget *w)
 	wwvi_draw_line(w->window, gc, x1, y1, x2, y2);
 	wwvi_draw_line(w->window, gc, x2, y2, x4, y4);
 	wwvi_draw_line(w->window, gc, x4, y4, x1, y1);
-#ifndef OPENLASE
+
 	wwvi_draw_line(w->window, gc, x2, y2, x3, y3);
 	wwvi_draw_line(w->window, gc, x3, y3, x4, y4);
-#endif
+
 }
 
 void tesla_tower_draw(struct game_obj_t *o, GtkWidget *w)
@@ -8227,7 +8074,7 @@ static inline void draw_on_radar(GtkWidget *w, struct game_obj_t *o, int y_corre
 	int radarx, radary;
 	int x1, x2, y1, y2; 
 
-#ifndef OPENLASE
+
 	if (!o->radar_image)
 		return;
 
@@ -8321,7 +8168,7 @@ static inline void draw_on_radar(GtkWidget *w, struct game_obj_t *o, int y_corre
 				break;
 		}
 	}
-#endif
+
 }
 
 static inline int is_off_screen(struct game_obj_t *o)
@@ -8562,26 +8409,18 @@ static void add_laserbolt(int x, int y, int vx, int vy, int color, int time)
 
 static void add_bright_spark(int x, int y, int vx, int vy, int time)
 {
-#ifdef OPENLASE
-	if (randomn(100) < 20)
-#endif
+
 	add_generic_object(x, y, vx, vy, spark_move, bright_spark_draw,
 		YELLOW, &spark_vect, 0, OBJ_TYPE_SPARK, time);
 }
 
 static void add_spark(int x, int y, int vx, int vy, int time)
 {
-#ifndef OPENLASE
+
 	if (brightsparks) 
-#else
-	if (brightsparks && randomn(100) < 20) 
-#endif
 		add_generic_object(x, y, vx, vy, spark_move, bright_spark_draw,
 			YELLOW, &spark_vect, 0, OBJ_TYPE_SPARK, time);
 	else
-#ifdef OPENLASE
-		if (randomn(100) < 20)
-#endif
 		add_generic_object(x, y, vx, vy, spark_move, spark_draw,
 			YELLOW, &spark_vect, 0, OBJ_TYPE_SPARK, time);
 }
@@ -10258,9 +10097,9 @@ static void do_newhighscore(GtkWidget *w,
 	/* Draw the high score message */
 	gdk_gc_set_foreground(gc, &huex[WHITE]);
 	rainbow_abs_xy_draw_string(w, "New High Score!", BIG_FONT, 100, 70);
-#ifndef OPENLASE
+
 	rainbow_abs_xy_draw_string(w, "New High Score!", BIG_FONT, 101, 71);
-#endif
+
 	if (!finished)
 		rainbow_abs_xy_draw_string(w, "Enter your initials:", SMALL_FONT, 240, 135);
 
@@ -10271,9 +10110,9 @@ static void do_newhighscore(GtkWidget *w,
 		message[1] = '\0';
 		x = 60 + ((i+3)%9)*80;
 		rainbow_abs_xy_draw_string(w, message, BIG_FONT, x, y);
-#ifndef OPENLASE
+
 		rainbow_abs_xy_draw_string(w, message, BIG_FONT, x+1, y+1);
-#endif
+
 		wwvi_draw_line(w->window, gc, x-25, y+25, x+55, y+25);
 	}
 
@@ -10286,9 +10125,9 @@ static void do_newhighscore(GtkWidget *w,
 			if ((i%9) == 0)
 				y += 100;
 			rainbow_abs_xy_draw_string(w, message, BIG_FONT, 60 + (i%9)*80, y);
-#ifndef OPENLASE
+
 			rainbow_abs_xy_draw_string(w, message, BIG_FONT, 1+60 + (i%9)*80, y+1);
-#endif
+
 			if (i == highscore_letter) {
 				x = 60 + (i%9)*80;
 				wwvi_draw_line(w->window, gc, x-25, y-65, x-25, y+25);
@@ -10305,9 +10144,9 @@ static void do_newhighscore(GtkWidget *w,
 		len = strlen(message);
 		x = (SCREEN_WIDTH/2) - ((len * 2 * (font_scale[BIG_FONT] + letter_spacing[BIG_FONT])))/2;
 		rainbow_abs_xy_draw_string(w, message, BIG_FONT, x, y);
-#ifndef OPENLASE
+
 		rainbow_abs_xy_draw_string(w, message, BIG_FONT, x+1, y+1);
-#endif
+
 	}
 
 	if (highscore_letter == 26 && !finished) {
@@ -10383,11 +10222,9 @@ void init_intermission_star(struct intermission_star *star)
 
 void update_intermission_starfield(GtkWidget *w)
 {
-#ifdef OPENLASE
-#define INTERMISSION_STARS 20
-#else
+
 #define INTERMISSION_STARS 300
-#endif
+
 	static int initialized = 0;
 	static struct intermission_star star[INTERMISSION_STARS];
 	int x, y, x2, y2, i;
@@ -10605,7 +10442,7 @@ char radar_msg2[] = "  Fly Safe!!! Fly Siriusly Safe!!!";
 
 static void draw_radar(GtkWidget *w)
 {
-#ifndef OPENLASE
+
 	int xoffset, height, yoffset; 
 	int x1, y1, x2, y2;
 	char statusstr[100]; 
@@ -10758,7 +10595,7 @@ static void draw_radar(GtkWidget *w)
 		if (game_state.radar_state == RADAR_RUNNING)
 			wwviaudio_add_sound(RADAR_READY);
 	}
-#endif /* ndef OPENLASE */
+
 }
 
 /* call back for configure_event (for window resize) */
@@ -10850,21 +10687,15 @@ static int main_da_expose(GtkWidget *w, GdkEvent *event, gpointer p)
 	/* int last_lowx = 0, last_highx = TERRAIN_LENGTH-1;*/
 
 	if (timer_event == START_INTERMISSION_EVENT) {
-		openlase_startframe();
 		do_intermission(w, event, p);
-		openlase_renderframe();
 		return 0;
 	}
 
 	if (timer_event == NEW_HIGH_SCORE_EVENT) {
-		openlase_startframe();
 		do_newhighscore(w, event, p);
-		openlase_renderframe();
-		return 0;
 		return 0;
 	}
 
-	openlase_startframe();
 
 	sx1 = game_state.x - 20;
 	sx2 = game_state.x + SCREEN_WIDTH + 20;
@@ -10938,7 +10769,6 @@ static int main_da_expose(GtkWidget *w, GdkEvent *event, gpointer p)
 	if (game_pause_help)
 		draw_help_screen(w);
 
-	openlase_renderframe();
 	return 0;
 }
 static void do_game_pause(void)
@@ -11022,7 +10852,6 @@ void resume_screensaver(
 static void destroy_event(void) 
 {
 	resume_screensaver(window);
-	openlase_shutdown();
 	exit(1); /* bad form to call exit here... */
 }
 
@@ -13888,36 +13717,6 @@ void check_for_screensaver(void)
 	/* impractical) */
 }
 
-static int setup_openlase(void)
-{
-#ifdef OPENLASE
-	OLRenderParams params;
-
-	memset(&params, 0, sizeof params);
-	params.rate = 48000;
-	params.on_speed = 2.0/100.0;
-	params.off_speed = 2.0/20.0;
-	params.start_wait = 6;
-	params.start_dwell = 2;
-	params.curve_dwell = 0;
-	params.corner_dwell = 5;
-	params.curve_angle = cosf(30.0*(M_PI/180.0)); /* 30 deg */
-	params.end_dwell = 2;
-	params.end_wait = 6;
-	params.snap = 1/100000.0;
-	params.render_flags = RENDER_GRAYSCALE; /* | RENDER_NOREORDER; */
-
-	if (olInit(3, 60000) < 0) {
-		fprintf(stderr, "Failed to initialized openlase\n");
-		return -1;
-	}
-	olSetRenderParams(&params);
-
-	/* window is now 0,0 - 1,1 with y increasing down, x increasing right */
-#endif
-	return 0;
-}
-
 int main(int argc, char *argv[])
 {
 	/* GtkWidget is the storage type for widgets */
@@ -13933,8 +13732,6 @@ int main(int argc, char *argv[])
 	char difficulty[256];
 
 	check_xmastime();
-
-	setup_openlase();
 	
 	init_highscores();
 	high_score_file_descriptor = open_high_score_file_and_lose_permissions();
@@ -14396,7 +14193,6 @@ int main(int argc, char *argv[])
      * mouse event). */
     gtk_main ();
 
-    openlase_shutdown();
     wwviaudio_stop_portaudio();
     free_debris_forms();
 	close_joystick();

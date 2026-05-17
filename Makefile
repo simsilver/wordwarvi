@@ -26,29 +26,6 @@ SNDFLAGS=-DWWVIAUDIO_STUBS_ONLY
 OGGOBJ=
 endif
 
-# "make OPENLASE=1" to compile support for openlase laser projector
-# NOTE: this will cut a lot of standard stuff out of wordwarvi
-# for performance reasons, and cut the frame rate to 20 fps,
-# as openlase rendering is slow
-#
-# "make OPENLASE=1 OPENLASEGRAYSCALE=1" to compile for openlase
-# but monochromatic, in case you don't have an RGB capable
-# laser projector.
-#
-ifeq (${OPENLASE},1)
-ifeq (${OPENLASEGRAYSCALE},1)
-OPENLASECFLAG=-DOPENLASE -DOPENLASEGRAYSCALE
-else
-OPENLASECFLAG=-DOPENLASE
-endif
-OPENLASELIB=-lopenlase
-OPENLASELIBDIR=-L.
-else
-OPENLASELIB=
-OPENLASECFLAG=
-OPENLASELIBDIR=
-endif
-
 CC ?= gcc
 BUILD_CC ?= ${CC}
 
@@ -109,13 +86,13 @@ stamp:	stamp.c
 wordwarvi:	wordwarvi.c joystick.o rumble.o ${OGGOBJ} wwviaudio.o wwvi_font.o \
 		Makefile version.h stamp levels.h rumble.h
 	./stamp > stamp.h
-	$(CC) ${DEBUG} ${OPENLASECFLAG} ${PROFILE_FLAG} ${OPTIMIZE_FLAG} ${SCREENSAVERFLAG} -pthread ${WARNFLAG}  ${DEFINES} \
+	$(CC) ${DEBUG} ${PROFILE_FLAG} ${OPTIMIZE_FLAG} ${SCREENSAVERFLAG} -pthread ${WARNFLAG}  ${DEFINES} \
 		joystick.o \
 		rumble.o \
 		wwvi_font.o \
 		${OGGOBJ} \
 		wwviaudio.o \
-		wordwarvi.c -o wordwarvi ${OPENLASELIBDIR} ${OPENLASELIB} -lm ${SNDLIBS} \
+		wordwarvi.c -o wordwarvi -lm ${SNDLIBS} \
 		`$(PKG_CONFIG) --cflags gtk+-2.0` `$(PKG_CONFIG) --libs gtk+-2.0 gthread-2.0` ${LDFLAGS}
 	/bin/rm stamp.h
 
